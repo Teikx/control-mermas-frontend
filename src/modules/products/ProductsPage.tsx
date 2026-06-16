@@ -1,6 +1,16 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../api/axiosConfig';
-import './Products.css';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface Producto {
   id: number;
@@ -21,24 +31,24 @@ const initialProductState: Partial<Producto> = {
 
 const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<Producto[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentProduct, setCurrentProduct] = useState<Partial<Producto>>(initialProductState);
   const [isEditing, setIsEditing] = useState(false);
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       const response = await api.get('/productos');
       setProducts(response.data);
     } catch (error) {
       console.error('Error fetching products:', error);
     }
-  };
+  }, []);
 
-  const handleOpenModal = (product?: Producto) => {
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const handleOpenDialog = (product?: Producto) => {
     if (product) {
       setCurrentProduct(product);
       setIsEditing(true);
@@ -46,23 +56,22 @@ const ProductsPage: React.FC = () => {
       setCurrentProduct(initialProductState);
       setIsEditing(false);
     }
-    setIsModalOpen(true);
+    setIsDialogOpen(true);
   };
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
+  const handleCloseDialog = () => {
+    setIsDialogOpen(false);
     setCurrentProduct(initialProductState);
     setIsEditing(false);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    if (type === 'checkbox') {
-      const checked = (e.target as HTMLInputElement).checked;
-      setCurrentProduct((prev) => ({ ...prev, [name]: checked }));
-    } else {
-      setCurrentProduct((prev) => ({ ...prev, [name]: value }));
-    }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type, checked } = e.target;
+    setCurrentProduct(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  const handleSelectChange = (name: keyof Producto, value: string) => {
+    setCurrentProduct(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -78,7 +87,7 @@ const ProductsPage: React.FC = () => {
       } else {
         await api.post('/productos', payload);
       }
-      handleCloseModal();
+      handleCloseDialog();
       fetchProducts();
     } catch (error) {
       console.error('Error saving product:', error);
@@ -99,111 +108,101 @@ const ProductsPage: React.FC = () => {
   };
 
   return (
-    <div className="products-container">
-      <div className="header-actions">
-        <h1>Catálogo de Productos</h1>
-        <button className="btn-primary" onClick={() => handleOpenModal()}>
-          + Nuevo Producto
-        </button>
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-800">Catálogo de Productos</h1>
+          <p className="text-sm text-gray-500">Administra los productos de tu inventario.</p>
+        </div>
+        <Button onClick={() => handleOpenDialog()}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Nuevo Producto
+        </Button>
       </div>
 
-      <div className="product-grid">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {products.map((product) => (
-          <div className="product-card" key={product.id}>
-            <div className="product-image-placeholder">
-              {product.imagen_url ? (
-                <img src={product.imagen_url} alt={product.nombre} />
-              ) : (
-                <span>No Imagen</span>
-              )}
-            </div>
-            <h3>{product.nombre}</h3>
-            <p>Alerta: {product.alerta_dias_previos} días antes</p>
-            <p>Frecuencia: <span className="badge">{product.alerta_frecuencia}</span></p>
-            {product.alerta_al_vencer && <p className="badge" style={{ backgroundColor: '#fee2e2', color: '#dc2626' }}>Alerta el día de vencimiento</p>}
-            
-            <div className="product-actions">
-              <button className="btn-edit" onClick={() => handleOpenModal(product)}>Editar</button>
-              <button className="btn-danger" onClick={() => handleDelete(product.id)}>Eliminar</button>
-            </div>
-          </div>
+          <Card key={product.id} className="flex flex-col">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span className="truncate">{product.nombre}</span>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleOpenDialog(product)}>Editar</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDelete(product.id)} className="text-red-600">Eliminar</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              <div className="aspect-video bg-gray-100 rounded-md mb-4 flex items-center justify-center">
+                {product.imagen_url ? (
+                  <img src={product.imagen_url} alt={product.nombre} className="h-full w-full object-cover rounded-md" />
+                ) : (
+                  <span className="text-gray-400 text-sm">Sin imagen</span>
+                )}
+              </div>
+              <div className="space-y-2 text-sm text-gray-600">
+                <p>Alerta: <Badge variant="secondary">{product.alerta_dias_previos} días antes</Badge></p>
+                <p>Frecuencia: <Badge variant="secondary">{product.alerta_frecuencia}</Badge></p>
+              </div>
+            </CardContent>
+            <CardFooter>
+              {product.alerta_al_vencer && <Badge variant="destructive">Alerta al vencer</Badge>}
+            </CardFooter>
+          </Card>
         ))}
       </div>
 
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>{isEditing ? 'Editar Producto' : 'Crear Producto'}</h2>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label>Nombre del Producto *</label>
-                <input
-                  type="text"
-                  name="nombre"
-                  value={currentProduct.nombre || ''}
-                  onChange={handleChange}
-                  required
-                  placeholder="Ej: Yogur de Fresa 200g"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>URL de la Imagen</label>
-                <input
-                  type="text"
-                  name="imagen_url"
-                  value={currentProduct.imagen_url || ''}
-                  onChange={handleChange}
-                  placeholder="https://ejemplo.com/imagen.jpg"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Días previos para alertar</label>
-                <input
-                  type="number"
-                  name="alerta_dias_previos"
-                  value={currentProduct.alerta_dias_previos || 0}
-                  onChange={handleChange}
-                  min="1"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Frecuencia de la Alerta</label>
-                <select
-                  name="alerta_frecuencia"
-                  value={currentProduct.alerta_frecuencia || 'DIARIA'}
-                  onChange={handleChange}
-                >
-                  <option value="DIARIA">Diaria</option>
-                  <option value="UNICA">Única</option>
-                </select>
-              </div>
-
-              <div className="form-group checkbox">
-                <input
-                  type="checkbox"
-                  name="alerta_al_vencer"
-                  id="alerta_al_vencer"
-                  checked={currentProduct.alerta_al_vencer || false}
-                  onChange={handleChange}
-                />
-                <label htmlFor="alerta_al_vencer">Notificar el día exacto del vencimiento</label>
-              </div>
-
-              <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={handleCloseModal}>
-                  Cancelar
-                </button>
-                <button type="submit" className="btn-primary">
-                  {isEditing ? 'Guardar Cambios' : 'Crear Producto'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{isEditing ? 'Editar Producto' : 'Crear Producto'}</DialogTitle>
+            <DialogDescription>
+              {isEditing ? 'Actualiza los detalles del producto.' : 'Añade un nuevo producto al catálogo.'}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="nombre">Nombre</Label>
+              <Input id="nombre" name="nombre" value={currentProduct.nombre || ''} onChange={handleChange} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="imagen_url">URL Imagen</Label>
+              <Input id="imagen_url" name="imagen_url" value={currentProduct.imagen_url || ''} onChange={handleChange} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="alerta_dias_previos">Días de Alerta</Label>
+              <Input id="alerta_dias_previos" name="alerta_dias_previos" type="number" value={currentProduct.alerta_dias_previos || 0} onChange={handleChange} min="1" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="alerta_frecuencia">Frecuencia</Label>
+              <Select onValueChange={(value) => handleSelectChange('alerta_frecuencia', value)} value={currentProduct.alerta_frecuencia}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecciona una frecuencia" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DIARIA">Diaria</SelectItem>
+                  <SelectItem value="UNICA">Única</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox id="alerta_al_vencer" name="alerta_al_vencer" checked={currentProduct.alerta_al_vencer || false} onCheckedChange={(checked) => setCurrentProduct(prev => ({ ...prev, alerta_al_vencer: !!checked }))} />
+              <Label htmlFor="alerta_al_vencer">Notificar al vencer</Label>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={handleCloseDialog}>Cancelar</Button>
+              <Button type="submit">{isEditing ? 'Guardar Cambios' : 'Crear Producto'}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

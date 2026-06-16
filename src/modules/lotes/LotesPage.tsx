@@ -1,6 +1,16 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../api/axiosConfig';
-import '../products/Products.css'; // Reutilizando estilos base
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface Producto {
   id: number;
@@ -20,39 +30,40 @@ interface Lote {
 const LotesPage: React.FC = () => {
   const [lotes, setLotes] = useState<Lote[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoteDialogOpen, setIsLoteDialogOpen] = useState(false);
+  const [isMermaDialogOpen, setIsMermaDialogOpen] = useState(false);
   const [currentLote, setCurrentLote] = useState<Partial<Lote>>({ cantidad_inicial: 0, fecha_vencimiento: '' });
-  const [mermaModal, setMermaModal] = useState<{ isOpen: boolean; loteId: number | null }>({ isOpen: false, loteId: null });
+  const [selectedLoteId, setSelectedLoteId] = useState<number | null>(null);
   const [cantidadMerma, setCantidadMerma] = useState(0);
 
-  useEffect(() => {
-    fetchLotes();
-    fetchProductos();
-  }, []);
-
-  const fetchLotes = async () => {
+  const fetchLotes = useCallback(async () => {
     try {
       const response = await api.get('/lotes-inventario');
       setLotes(response.data);
     } catch (error) {
       console.error('Error fetching lotes:', error);
     }
-  };
+  }, []);
 
-  const fetchProductos = async () => {
+  const fetchProductos = useCallback(async () => {
     try {
       const response = await api.get('/productos');
       setProductos(response.data);
     } catch (error) {
       console.error('Error fetching productos:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    fetchLotes();
+    fetchProductos();
+  }, [fetchLotes, fetchProductos]);
 
   const handleCreateLote = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await api.post('/lotes-inventario', currentLote);
-      setIsModalOpen(false);
+      setIsLoteDialogOpen(false);
       setCurrentLote({ cantidad_inicial: 0, fecha_vencimiento: '' });
       fetchLotes();
     } catch (error) {
@@ -60,12 +71,18 @@ const LotesPage: React.FC = () => {
     }
   };
 
+  const handleOpenMermaDialog = (loteId: number) => {
+    setSelectedLoteId(loteId);
+    setIsMermaDialogOpen(true);
+  };
+
   const handleRegistrarMerma = async () => {
-    if (!mermaModal.loteId) return;
+    if (!selectedLoteId) return;
     try {
-      await api.post(`/lotes-inventario/${mermaModal.loteId}/registrar-merma`, { cantidad_mermada: cantidadMerma });
-      setMermaModal({ isOpen: false, loteId: null });
+      await api.post(`/lotes-inventario/${selectedLoteId}/registrar-merma`, { cantidad_mermada: cantidadMerma });
+      setIsMermaDialogOpen(false);
       setCantidadMerma(0);
+      setSelectedLoteId(null);
       fetchLotes();
     } catch (error) {
       console.error('Error registering merma:', error);
@@ -82,92 +99,120 @@ const LotesPage: React.FC = () => {
   };
 
   return (
-    <div className="products-container">
-      <div className="header-actions">
-        <h1>Inventario de Lotes</h1>
-        <button className="btn-primary" onClick={() => setIsModalOpen(true)}>+ Nuevo Lote</button>
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-800">Inventario de Lotes</h1>
+          <p className="text-sm text-gray-500">Administra los lotes de productos en tu inventario.</p>
+        </div>
+        <Button onClick={() => setIsLoteDialogOpen(true)}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Nuevo Lote
+        </Button>
       </div>
 
-      <table style={{ width: '100%', background: 'white', borderRadius: '8px', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ background: '#f0f9ff' }}>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Producto</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Cant. Inicial</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Cant. Actual</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Vencimiento</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Estado</th>
-            <th style={{ padding: '1rem', textAlign: 'left' }}>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lotes.map((lote) => (
-            <tr key={lote.id} style={{ borderBottom: '1px solid #e0f2fe' }}>
-              <td style={{ padding: '1rem' }}>{lote.producto.nombre}</td>
-              <td style={{ padding: '1rem' }}>{lote.cantidad_inicial}</td>
-              <td style={{ padding: '1rem' }}>{lote.cantidad_actual}</td>
-              <td style={{ padding: '1rem' }}>{lote.fecha_vencimiento}</td>
-              <td style={{ padding: '1rem' }}>
-                <span className={`badge ${lote.estado === 'ACTIVO' ? '' : 'reviewed'}`}>{lote.estado}</span>
-              </td>
-              <td style={{ padding: '1rem' }}>
-                {lote.estado === 'ACTIVO' && (
-                  <>
-                    <button className="btn-edit" style={{ marginRight: '0.5rem' }} onClick={() => setMermaModal({ isOpen: true, loteId: lote.id })}>Merma</button>
-                    <button className="btn-secondary" onClick={() => handleMarcarRevisado(lote.id)}>OK</button>
-                  </>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Card>
+        <CardHeader>
+          <CardTitle>Lotes Actuales</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Producto</TableHead>
+                <TableHead>Cant. Inicial</TableHead>
+                <TableHead>Cant. Actual</TableHead>
+                <TableHead>Vencimiento</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {lotes.map((lote) => (
+                <TableRow key={lote.id}>
+                  <TableCell className="font-medium">{lote.producto.nombre}</TableCell>
+                  <TableCell>{lote.cantidad_inicial}</TableCell>
+                  <TableCell>{lote.cantidad_actual}</TableCell>
+                  <TableCell>{lote.fecha_vencimiento}</TableCell>
+                  <TableCell>
+                    <Badge variant={lote.estado === 'ACTIVO' ? 'destructive' : 'secondary'}>{lote.estado}</Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {lote.estado === 'ACTIVO' && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleOpenMermaDialog(lote.id)}>Registrar Merma</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleMarcarRevisado(lote.id)}>Marcar como Revisado</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
 
       {/* Modal de Crear Lote */}
-      {isModalOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Registrar Nuevo Lote</h2>
-            <form onSubmit={handleCreateLote}>
-              <div className="form-group">
-                <label>Producto</label>
-                <select onChange={(e) => setCurrentLote({ ...currentLote, producto_id: Number(e.target.value) })} required>
-                  <option value="">Selecciona producto</option>
-                  {productos.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Cantidad Inicial</label>
-                <input type="number" onChange={(e) => setCurrentLote({ ...currentLote, cantidad_inicial: Number(e.target.value) })} required />
-              </div>
-              <div className="form-group">
-                <label>Fecha Vencimiento</label>
-                <input type="date" onChange={(e) => setCurrentLote({ ...currentLote, fecha_vencimiento: e.target.value })} required />
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn-secondary" onClick={() => setIsModalOpen(false)}>Cancelar</button>
-                <button type="submit" className="btn-primary">Registrar</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <Dialog open={isLoteDialogOpen} onOpenChange={setIsLoteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Registrar Nuevo Lote</DialogTitle>
+            <DialogDescription>Añade un nuevo lote de producto al inventario.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreateLote} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="producto_id">Producto</Label>
+              <Select onValueChange={(value) => setCurrentLote({ ...currentLote, producto_id: Number(value) })} required>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecciona un producto" />
+                </SelectTrigger>
+                <SelectContent>
+                  {productos.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.nombre}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cantidad_inicial">Cantidad Inicial</Label>
+              <Input id="cantidad_inicial" type="number" onChange={(e) => setCurrentLote({ ...currentLote, cantidad_inicial: Number(e.target.value) })} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="fecha_vencimiento">Fecha Vencimiento</Label>
+              <Input id="fecha_vencimiento" type="date" onChange={(e) => setCurrentLote({ ...currentLote, fecha_vencimiento: e.target.value })} required />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setIsLoteDialogOpen(false)}>Cancelar</Button>
+              <Button type="submit">Registrar</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Modal de Merma */}
-      {mermaModal.isOpen && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h2>Registrar Merma</h2>
-            <div className="form-group">
-              <label>Cantidad Mermada</label>
-              <input type="number" value={cantidadMerma} onChange={(e) => setCantidadMerma(Number(e.target.value))} />
-            </div>
-            <div className="modal-actions">
-              <button type="button" className="btn-secondary" onClick={() => setMermaModal({ isOpen: false, loteId: null })}>Cancelar</button>
-              <button type="button" className="btn-primary" onClick={handleRegistrarMerma}>Confirmar</button>
+      <Dialog open={isMermaDialogOpen} onOpenChange={setIsMermaDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Registrar Merma</DialogTitle>
+            <DialogDescription>Registra la cantidad de producto perdido.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="cantidad_merma">Cantidad Mermada</Label>
+              <Input id="cantidad_merma" type="number" value={cantidadMerma} onChange={(e) => setCantidadMerma(Number(e.target.value))} />
             </div>
           </div>
-        </div>
-      )}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setIsMermaDialogOpen(false)}>Cancelar</Button>
+            <Button type="button" onClick={handleRegistrarMerma}>Confirmar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

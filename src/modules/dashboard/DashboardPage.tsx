@@ -69,7 +69,7 @@ const DashboardPage: React.FC = () => {
 
   const evolucionMermasData = evolucionMermas.map(e => ({
     month: e.mes.substring(0, 3),
-    waste: e.cantidad,
+    mermas: e.cantidad,
   }));
   
   const handleRangeChange = (newRange: Range | null) => {
@@ -100,7 +100,7 @@ const DashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-6 bg-gray-50/50">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 bg-gray-50/50 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between md:items-center gap-2">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-800">Dashboard de Control</h1>
@@ -155,17 +155,19 @@ const DashboardPage: React.FC = () => {
             <CardDescription>Productos con la mayor cantidad de unidades mermadas este mes.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={{}} className="min-h-[200px] w-full">
-              <RechartsBarChart data={topProductosData} margin={{ top: 20, right: 20, bottom: 5, left: -10 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} angle={-10} textAnchor="end" height={50} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <ChartTooltip
-                  cursor={{ fill: 'rgba(239, 246, 255, 0.5)' }}
-                  content={<ChartTooltipContent />}
-                />
-                <Bar dataKey="total" fill="hsl(221.2 83.2% 53.3%)" radius={[4, 4, 0, 0]} />
-              </RechartsBarChart>
+            <ChartContainer config={{}} >
+              <ResponsiveContainer width="100%" height={300}>
+                <RechartsBarChart data={topProductosData} margin={{ top: 20, right: 20, bottom: 5, left: -10 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 12 }} angle={-10} textAnchor="end" height={50} />
+                  <YAxis tick={{ fontSize: 12 }} />
+                  <ChartTooltip
+                    cursor={{ fill: 'rgba(239, 246, 255, 0.5)' }}
+                    content={<ChartTooltipContent />}
+                  />
+                  <Bar dataKey="total" fill="hsl(221.2 83.2% 53.3%)" radius={[4, 4, 0, 0]} />
+                </RechartsBarChart>
+              </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
         </Card>
@@ -187,17 +189,19 @@ const DashboardPage: React.FC = () => {
             </ToggleGroup>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={{}} className="min-h-[200px] w-full">
-               <RechartsLineChart data={evolucionMermasData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false}/>
-                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
-                />
-                <Line type="monotone" dataKey="waste" stroke="hsl(142.1 76.2% 36.3%)" strokeWidth={2} dot={{ r: 4, fill: "hsl(142.1 76.2% 36.3%)" }} activeDot={{ r: 6 }}/>
-              </RechartsLineChart>
+            <ChartContainer config={{}} >
+              <ResponsiveContainer width="100%" height={300}>
+                <RechartsLineChart data={evolucionMermasData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+                  <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                  <YAxis tick={{ fontSize: 12 }} />
+                  <ChartTooltip
+                    cursor={false}
+                    content={<ChartTooltipContent hideLabel />}
+                  />
+                  <Line type="monotone" dataKey="mermas" stroke="hsl(142.1 76.2% 36.3%)" strokeWidth={2} dot={{ r: 4, fill: "hsl(142.1 76.2% 36.3%)" }} activeDot={{ r: 6 }}/>
+                </RechartsLineChart>
+              </ResponsiveContainer>
             </ChartContainer>
           </CardContent>
         </Card>
