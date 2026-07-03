@@ -1,0 +1,139 @@
+/* ============================================================
+   Products module — animations & visual polish
+   ============================================================ */
+
+@keyframes prod-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prod-animate {
+  opacity: 0;
+  animation: prod-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.prod-delay-1 { animation-delay: 0.03s; }
+.prod-delay-2 { animation-delay: 0.07s; }
+.prod-delay-3 { animation-delay: 0.11s; }
+.prod-delay-4 { animation-delay: 0.15s; }
+.prod-delay-5 { animation-delay: 0.19s; }
+.prod-delay-6 { animation-delay: 0.23s; }
+.prod-delay-7 { animation-delay: 0.27s; }
+.prod-delay-8 { animation-delay: 0.31s; }
+
+/* ---------- card grid stagger ---------- */
+.prod-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease;
+}
+
+.prod-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.1),
+              0 4px 8px -2px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- image placeholder shimmer ---------- */
+@keyframes prod-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.prod-img-placeholder {
+  background: linear-gradient(
+    90deg,
+    hsl(220, 14%, 95%) 25%,
+    hsl(220, 14%, 90%) 50%,
+    hsl(220, 14%, 95%) 75%
+  );
+  background-size: 200% 100%;
+  animation: prod-shimmer 2s ease-in-out infinite;
+}
+
+.dark .prod-img-placeholder {
+  background: linear-gradient(
+    90deg,
+    hsl(220, 14%, 20%) 25%,
+    hsl(220, 14%, 15%) 50%,
+    hsl(220, 14%, 20%) 75%
+  );
+}
+
+/* ---------- alert config pill in cards ---------- */
+.prod-config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.prod-config-row + .prod-config-row {
+  border-top: 1px solid hsl(220, 14%, 95%);
+}
+
+.dark .prod-config-row + .prod-config-row {
+  border-top: 1px solid var(--border);
+}
+
+.prod-config-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- empty state ---------- */
+@keyframes prod-bounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+.prod-empty-icon {
+  animation: prod-bounce 2.5s ease-in-out infinite;
+}
+
+/* ---------- dialog section divider ---------- */
+.prod-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.prod-section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: hsl(220, 14%, 92%);
+}
+
+.dark .prod-section-divider::after {
+  background: var(--border);
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .prod-animate {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+  .prod-card:hover {
+    transform: none;
+  }
+  .prod-img-placeholder {
+    animation: none;
+  }
+  .prod-empty-icon {
+    animation: none;
+  }
+}

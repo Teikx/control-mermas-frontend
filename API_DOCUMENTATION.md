@@ -246,3 +246,39 @@ Rutas para obtener datos agregados para la pantalla principal.
 ### **Enum: `AlertaFrecuencia`**
 - `UNICA`
 - `DIARIA`
+
+---
+## 7. Módulo de Notificaciones (Alertas)
+
+Rutas para la gestión y prueba del motor de alertas (Daily Digest). El sistema cuenta con un Cron Job que se ejecuta todos los días a las 8:00 AM automáticamente, pero también provee un endpoint para ejecutarlo bajo demanda (ideal para pruebas desde el frontend).
+
+### **Ejecutar Verificación Diaria Manualmente**
+- **Endpoint:** `POST /notificaciones/trigger-diario`
+- **Descripción:** Ejecuta bajo demanda la verificación de lotes próximos a vencer. Si hay lotes que cumplan los criterios de alerta, compila el "Daily Digest" y envía el correo electrónico a la dirección configurada en el sistema.
+- **Body (Request):** (No requiere)
+- **Response (Éxito `200 OK`):**
+  ```json
+  {
+    "message": "Proceso de notificaciones ejecutado exitosamente",
+    "data": {
+      "procesados": 10,
+      "alertados": 2
+    }
+  }
+  ```
+
+---
+## 8. Módulo de Recomendaciones de IA
+
+Ruta para obtener un análisis de inventario impulsado por inteligencia artificial (usando Google Gemini).
+
+### **Obtener Análisis de Inventario por IA**
+- **Endpoint:** `GET /dashboard/analisis-ia`
+- **Descripción:** Genera un reporte dinámico en formato Markdown con sugerencias y alertas de inventario (ej. reducir la compra de productos con alta merma, mantener compras estables de productos con baja pérdida y consejos prácticos).
+- **Body (Request):** (No requiere)
+- **Response (Éxito `200 OK`):**
+  ```json
+  {
+    "analisis": "## Recomendaciones de Inventario\n\n1. **Productos Críticos**...\n"
+  }
+  ```

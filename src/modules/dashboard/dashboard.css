@@ -1,0 +1,252 @@
+/* ============================================================
+   Dashboard — animation system & visual polish
+   ============================================================ */
+
+/* ---------- staggered card entrance ---------- */
+@keyframes dash-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dash-animate {
+  opacity: 0;
+  animation: dash-fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dash-delay-1 { animation-delay: 0.04s; }
+.dash-delay-2 { animation-delay: 0.09s; }
+.dash-delay-3 { animation-delay: 0.14s; }
+.dash-delay-4 { animation-delay: 0.19s; }
+.dash-delay-5 { animation-delay: 0.24s; }
+.dash-delay-6 { animation-delay: 0.29s; }
+.dash-delay-7 { animation-delay: 0.34s; }
+.dash-delay-8 { animation-delay: 0.39s; }
+
+/* ---------- KPI icon glow pulse ---------- */
+@keyframes dash-pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 var(--pulse-color, rgba(59, 130, 246, 0.35)); }
+  50%      { box-shadow: 0 0 0 7px var(--pulse-color, rgba(59, 130, 246, 0)); }
+}
+
+.dash-kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  animation: dash-pulse-ring 3s ease-in-out infinite;
+}
+
+/* ---------- card hover lift ---------- */
+.dash-card {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s ease;
+}
+
+.dash-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08),
+              0 2px 6px -1px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- KPI value counter feel ---------- */
+.dash-kpi-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* ---------- urgency progress bar ---------- */
+.dash-urgency-bar {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.dash-urgency-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- table row stagger ---------- */
+@keyframes dash-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.dash-table-row {
+  opacity: 0;
+  animation: dash-row-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ---------- spinning refresh icon ---------- */
+@keyframes dash-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.dash-spin {
+  animation: dash-spin 0.8s linear infinite;
+}
+
+/* ---------- empty-state subtle bounce ---------- */
+@keyframes dash-bounce-gentle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.dash-empty-icon {
+  animation: dash-bounce-gentle 2.5s ease-in-out infinite;
+}
+
+/* ---------- chart area gradient ---------- */
+.dash-chart-gradient stop:first-child {
+  stop-color: var(--gradient-start, hsl(221 83% 53%));
+  stop-opacity: 0.3;
+}
+.dash-chart-gradient stop:last-child {
+  stop-color: var(--gradient-start, hsl(221 83% 53%));
+  stop-opacity: 0.02;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dash-animate,
+  .dash-table-row {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+  .dash-kpi-icon {
+    animation: none;
+  }
+  .dash-card:hover {
+    transform: none;
+  }
+  .dash-empty-icon {
+    animation: none;
+  }
+  .dash-spin {
+    animation: none;
+  }
+}
+
+/* ---------- IA Analysis Section ---------- */
+.dash-ia-button {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dash-ia-button:hover:not(:disabled) {
+  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3), 0 8px 10px -6px rgba(37, 99, 235, 0.3);
+  transform: translateY(-1px) scale(1.02);
+}
+
+.dash-ia-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------- Markdown Styles ---------- */
+.dash-markdown {
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+
+.dash-markdown h1,
+.dash-markdown h2,
+.dash-markdown h3 {
+  color: #1e3a8a; /* blue-900 */
+  font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.75em;
+  line-height: 1.2;
+}
+
+.dark .dash-markdown h1,
+.dark .dash-markdown h2,
+.dark .dash-markdown h3 {
+  color: #93c5fd; /* blue-300 */
+}
+
+.dash-markdown h2 {
+  font-size: 1.2rem;
+  border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+  padding-bottom: 0.3em;
+}
+
+.dark .dash-markdown h2 {
+  border-bottom-color: rgba(96, 165, 250, 0.2);
+}
+
+.dash-markdown h3 {
+  font-size: 1.05rem;
+}
+
+.dash-markdown p {
+  margin-bottom: 1em;
+  color: #374151; /* gray-700 */
+}
+
+.dark .dash-markdown p {
+  color: #cbd5e1; /* slate-300 */
+}
+
+.dash-markdown ul,
+.dash-markdown ol {
+  margin-top: 0.5em;
+  margin-bottom: 1em;
+  padding-left: 1.5em;
+}
+
+.dash-markdown li {
+  margin-bottom: 0.35em;
+  color: #4b5563; /* gray-600 */
+}
+
+.dark .dash-markdown li {
+  color: #94a3b8; /* slate-400 */
+}
+
+.dash-markdown li::marker {
+  color: #3b82f6; /* blue-500 */
+}
+
+.dash-markdown strong {
+  color: #172554; /* blue-950 */
+  font-weight: 600;
+}
+
+.dark .dash-markdown strong {
+  color: #f1f5f9; /* slate-100 */
+}
+
+.dash-markdown blockquote {
+  border-left: 3px solid #60a5fa;
+  padding-left: 1em;
+  color: #2563eb;
+  background: rgba(59, 130, 246, 0.05);
+  padding: 0.75em 1em;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1em 0;
+  font-style: italic;
+}
+
+.dark .dash-markdown blockquote {
+  color: #93c5fd; /* blue-300 */
+  background: rgba(59, 130, 246, 0.1);
+  border-left-color: #3b82f6;
+}

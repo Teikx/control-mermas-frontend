@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PageTransition } from '../../components/transitions/PageTransition';
 import api from '../../api/axiosConfig';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -13,7 +14,7 @@ import {
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
-import { UserPlus, User, Mail, Trash2, RefreshCw } from 'lucide-react';
+import { UserPlus, User, Mail, Trash2, RefreshCw, AlertCircle } from 'lucide-react';
 
 interface Usuario {
   id: number;
@@ -28,6 +29,17 @@ const UserManagementPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Clear inputs and error on modal close
+  useEffect(() => {
+    if (!isModalOpen) {
+      setNombre('');
+      setEmail('');
+      setPassword('');
+      setError(null);
+    }
+  }, [isModalOpen]);
 
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
@@ -47,6 +59,31 @@ const UserManagementPage: React.FC = () => {
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
+    // Validations
+    if (nombre.trim().length < 3) {
+      setError('El nombre completo debe tener al menos 3 caracteres.');
+      return;
+    }
+
+    const nameRegex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+    if (!nameRegex.test(nombre.trim())) {
+      setError('El nombre completo solo debe contener letras y espacios.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Por favor, ingresa un correo electrónico válido (ejemplo: usuario@ejemplo.com).');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('La contraseña provisional debe tener al menos 6 caracteres.');
+      return;
+    }
+
     try {
       await api.post('/usuarios', { nombre, email, password });
       setNombre('');
@@ -56,7 +93,7 @@ const UserManagementPage: React.FC = () => {
       fetchUsers();
     } catch (error) {
       console.error('Error creating user:', error);
-      alert('Error al crear el usuario');
+      setError('Error al crear el usuario. Es posible que el correo ya esté registrado.');
     }
   };
 
@@ -73,11 +110,12 @@ const UserManagementPage: React.FC = () => {
   };
 
   return (
+    <PageTransition>
     <div className="p-6 space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-sky-900">Gestión de Usuarios</h1>
-          <p className="text-slate-500">Administra el acceso de los encargados al sistema.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Gestión de Usuarios</h1>
+          <p className="text-slate-500 dark:text-slate-400">Administra el acceso de los encargados al sistema.</p>
         </div>
         
         <div className="flex gap-2">
@@ -88,7 +126,7 @@ const UserManagementPage: React.FC = () => {
 
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-sky-600 hover:bg-sky-700">
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100/10">
                 <UserPlus className="mr-2 h-4 w-4" />
                 Nuevo Usuario
               </Button>
@@ -100,7 +138,16 @@ const UserManagementPage: React.FC = () => {
                   Ingresa los datos del nuevo encargado para su acceso al sistema.
                 </p>
               </DialogHeader>
-              <form onSubmit={handleCreateUser} className="space-y-4 py-4">
+               <form onSubmit={handleCreateUser} className="space-y-4 py-4">
+                {error && (
+                  <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm animate-in fade-in slide-in-from-top-1 duration-200">
+                    <AlertCircle className="h-5 w-5 shrink-0 text-red-500 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-red-300">Error de validación</p>
+                      <p className="text-xs text-red-400/90 mt-0.5">{error}</p>
+                    </div>
+                  </div>
+                )}
                 <div className="space-y-2">
                   <Label htmlFor="nombre">Nombre Completo</Label>
                   <div className="relative">
@@ -144,7 +191,7 @@ const UserManagementPage: React.FC = () => {
                   <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button type="submit" className="bg-sky-600 hover:bg-sky-700">
+                  <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white">
                     Crear Cuenta
                   </Button>
                 </DialogFooter>
@@ -154,9 +201,9 @@ const UserManagementPage: React.FC = () => {
         </div>
       </div>
 
-      <Card className="border-sky-100 shadow-sm">
+      <Card className="border-slate-100 dark:border-slate-800 shadow-sm">
         <CardHeader>
-          <CardTitle className="text-lg">Lista de Encargados</CardTitle>
+          <CardTitle className="text-lg text-slate-800 dark:text-slate-200">Lista de Encargados</CardTitle>
           <CardDescription>
             Mostrando todos los usuarios con acceso al panel de control de mermas.
           </CardDescription>
@@ -169,7 +216,7 @@ const UserManagementPage: React.FC = () => {
           ) : (
             <Table>
               <TableHeader>
-                <TableRow className="bg-slate-50/50 hover:bg-transparent">
+                <TableRow className="bg-slate-50/50 dark:bg-slate-900/40 hover:bg-transparent border-slate-100 dark:border-slate-800">
                   <TableHead className="w-[100px]">ID</TableHead>
                   <TableHead>Nombre</TableHead>
                   <TableHead>Email</TableHead>
@@ -178,15 +225,15 @@ const UserManagementPage: React.FC = () => {
               </TableHeader>
               <TableBody>
                 {usuarios.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-mono text-xs text-slate-400">#{user.id}</TableCell>
-                    <TableCell className="font-medium text-slate-700">{user.nombre}</TableCell>
-                    <TableCell className="text-slate-600">{user.email}</TableCell>
+                  <TableRow key={user.id} className="border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/20 dark:hover:bg-slate-850/20">
+                    <TableCell className="font-mono text-xs text-slate-400 dark:text-slate-500">#{user.id}</TableCell>
+                    <TableCell className="font-medium text-slate-700 dark:text-slate-200">{user.nombre}</TableCell>
+                    <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
                     <TableCell className="text-right">
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="text-slate-400 hover:text-red-600"
+                        className="text-slate-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400"
                         onClick={() => handleDeleteUser(user.id)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -200,6 +247,7 @@ const UserManagementPage: React.FC = () => {
         </CardContent>
       </Card>
     </div>
+    </PageTransition>
   );
 };
 
