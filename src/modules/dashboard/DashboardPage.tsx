@@ -296,7 +296,7 @@ const DashboardPage: React.FC = () => {
     <div className="p-4 md:p-6 lg:p-8 space-y-5 max-w-[1400px] mx-auto">
 
       {/* ─── Header ─── */}
-      <div className="dash-animate dash-delay-1 flex flex-col md:flex-row justify-between md:items-center gap-3">
+      <div className="dash-animate dash-delay-1 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Panel de Control
@@ -305,13 +305,13 @@ const DashboardPage: React.FC = () => {
             Visión completa del inventario y mermas operativas.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start md:self-center">
+        <div className="flex items-center gap-2 w-full md:w-auto md:self-center">
           <Button
             variant="outline"
             size="sm"
             onClick={handleTriggerDaily}
             disabled={triggerLoading}
-            className="text-xs"
+            className="flex-1 md:flex-initial text-xs"
           >
             <Bell className={`mr-1.5 h-3.5 w-3.5 ${triggerLoading ? 'dash-spin' : ''}`} />
             {triggerLoading ? 'Enviando…' : 'Disparar Alerta'}
@@ -321,6 +321,7 @@ const DashboardPage: React.FC = () => {
             size="sm"
             onClick={handleRefresh}
             disabled={isRefreshing}
+            className="flex-1 md:flex-initial"
           >
             <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'dash-spin' : ''}`} />
             Actualizar
@@ -434,12 +435,12 @@ const DashboardPage: React.FC = () => {
             <Button
               onClick={handleGenerateIAAnalysis}
               disabled={iaAnalysisLoading}
-              className="dash-ia-button bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white shadow-lg shadow-blue-200 border-0 transition-all duration-300 transform hover:scale-[1.02] active:scale-95"
+              className="dash-ia-button bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 text-white shadow-lg shadow-blue-200 border-0 transition-all duration-300 transform hover:scale-[1.02] active:scale-95 w-full md:w-auto"
             >
               {iaAnalysisLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Analizando inventario con IA...
+                  Analizando...
                 </>
               ) : (
                 <>
@@ -657,12 +658,14 @@ const DashboardPage: React.FC = () => {
             </CardTitle>
             <CardDescription className="text-xs">Tendencia histórica de unidades perdidas por mes.</CardDescription>
           </div>
-          <ToggleGroup type="single" value={range} onValueChange={handleRangeChange} size="sm" variant="outline">
-            <ToggleGroupItem value="3m" className="text-xs px-2.5">3m</ToggleGroupItem>
-            <ToggleGroupItem value="6m" className="text-xs px-2.5">6m</ToggleGroupItem>
-            <ToggleGroupItem value="1y" className="text-xs px-2.5">1a</ToggleGroupItem>
-            <ToggleGroupItem value="all" className="text-xs px-2.5">Todo</ToggleGroupItem>
-          </ToggleGroup>
+          <div className="flex justify-start sm:justify-start">
+            <ToggleGroup type="single" value={range} onValueChange={handleRangeChange} size="sm" variant="outline" className="bg-background flex-wrap justify-start">
+              <ToggleGroupItem value="3m" className="text-xs px-2.5">3m</ToggleGroupItem>
+              <ToggleGroupItem value="6m" className="text-xs px-2.5">6m</ToggleGroupItem>
+              <ToggleGroupItem value="1y" className="text-xs px-2.5">1a</ToggleGroupItem>
+              <ToggleGroupItem value="all" className="text-xs px-2.5">Todo</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
         </CardHeader>
         <CardContent className="pb-4">
           {evolucionMermasData.length === 0 ? (
@@ -729,7 +732,7 @@ const DashboardPage: React.FC = () => {
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Producto</TableHead>
-                      <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Vencimiento</TableHead>
+                      <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:table-cell">Vencimiento</TableHead>
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Urgencia</TableHead>
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Cant.</TableHead>
                     </TableRow>
@@ -745,7 +748,7 @@ const DashboardPage: React.FC = () => {
                           style={{ animationDelay: `${0.05 * i}s` }}
                         >
                           <TableCell className="font-medium text-sm text-slate-800 dark:text-slate-200 py-2.5">{lote.producto.nombre}</TableCell>
-                          <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5">
+                          <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5 hidden sm:table-cell">
                             <div className="flex items-center gap-1.5">
                               <Calendar className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                               {formatDate(lote.fecha_vencimiento)}
@@ -801,7 +804,7 @@ const DashboardPage: React.FC = () => {
                   <TableHeader>
                     <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Producto</TableHead>
-                      <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Venció</TableHead>
+                      <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:table-cell">Venció</TableHead>
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Días vencido</TableHead>
                       <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Cant.</TableHead>
                     </TableRow>
@@ -816,7 +819,7 @@ const DashboardPage: React.FC = () => {
                           style={{ animationDelay: `${0.05 * i}s` }}
                         >
                           <TableCell className="font-medium text-sm text-slate-800 dark:text-slate-200 py-2.5">{lote.producto.nombre}</TableCell>
-                          <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5">
+                          <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5 hidden sm:table-cell">
                             <div className="flex items-center gap-1.5">
                               <Calendar className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                               {formatDate(lote.fecha_vencimiento)}
@@ -867,8 +870,8 @@ const DashboardPage: React.FC = () => {
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
                     <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Producto</TableHead>
-                    <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fecha vencimiento</TableHead>
-                    <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Cant. Inicial</TableHead>
+                    <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider hidden sm:table-cell">Fecha vencimiento</TableHead>
+                    <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right hidden sm:table-cell">Cant. Inicial</TableHead>
                     <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Cant. Final</TableHead>
                     <TableHead className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Merma</TableHead>
                   </TableRow>
@@ -883,13 +886,13 @@ const DashboardPage: React.FC = () => {
                         style={{ animationDelay: `${0.05 * i}s` }}
                       >
                         <TableCell className="font-medium text-sm text-slate-800 dark:text-slate-200 py-2.5">{lote.producto.nombre}</TableCell>
-                        <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5">
+                        <TableCell className="text-sm text-slate-600 dark:text-slate-450 py-2.5 hidden sm:table-cell">
                           <div className="flex items-center gap-1.5">
                             <Calendar className="h-3 w-3 text-slate-400 dark:text-slate-500" />
                             {formatDate(lote.fecha_vencimiento)}
                           </div>
                         </TableCell>
-                        <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-350 py-2.5">{lote.cantidad_inicial}</TableCell>
+                        <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-350 py-2.5 hidden sm:table-cell">{lote.cantidad_inicial}</TableCell>
                         <TableCell className="text-right font-mono text-sm text-slate-600 dark:text-slate-350 py-2.5">{lote.cantidad_actual}</TableCell>
                         <TableCell className="text-right font-mono text-sm font-semibold py-2.5">
                           {merma > 0 ? (

@@ -111,22 +111,22 @@ const UserManagementPage: React.FC = () => {
 
   return (
     <PageTransition>
-    <div className="p-6 space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center">
+    <div className="p-4 sm:p-6 space-y-6 max-w-5xl mx-auto">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Gestión de Usuarios</h1>
-          <p className="text-slate-500 dark:text-slate-400">Administra el acceso de los encargados al sistema.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Gestión de Usuarios</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Administra el acceso de los encargados al sistema.</p>
         </div>
         
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={fetchUsers} disabled={isLoading}>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button variant="outline" size="sm" onClick={fetchUsers} disabled={isLoading} className="w-full sm:w-auto">
             <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             Actualizar
           </Button>
 
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100/10">
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100/10 w-full sm:w-auto">
                 <UserPlus className="mr-2 h-4 w-4" />
                 Nuevo Usuario
               </Button>
@@ -208,7 +208,7 @@ const UserManagementPage: React.FC = () => {
             Mostrando todos los usuarios con acceso al panel de control de mermas.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0 sm:p-6">
           {usuarios.length === 0 ? (
             <div className="text-center py-10 text-slate-500">
               No hay usuarios registrados.
@@ -217,7 +217,7 @@ const UserManagementPage: React.FC = () => {
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50 dark:bg-slate-900/40 hover:bg-transparent border-slate-100 dark:border-slate-800">
-                  <TableHead className="w-[100px]">ID</TableHead>
+                  <TableHead className="w-[100px] hidden sm:table-cell">ID</TableHead>
                   <TableHead>Nombre</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead className="text-right">Acciones</TableHead>
@@ -226,9 +226,9 @@ const UserManagementPage: React.FC = () => {
               <TableBody>
                 {usuarios.map((user) => (
                   <TableRow key={user.id} className="border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/20 dark:hover:bg-slate-850/20">
-                    <TableCell className="font-mono text-xs text-slate-400 dark:text-slate-500">#{user.id}</TableCell>
+                    <TableCell className="font-mono text-xs text-slate-400 dark:text-slate-500 hidden sm:table-cell">#{user.id}</TableCell>
                     <TableCell className="font-medium text-slate-700 dark:text-slate-200">{user.nombre}</TableCell>
-                    <TableCell className="text-slate-600 dark:text-slate-400">{user.email}</TableCell>
+                    <TableCell className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm">{user.email}</TableCell>
                     <TableCell className="text-right">
                       <Button 
                         variant="ghost" 

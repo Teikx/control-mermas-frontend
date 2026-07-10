@@ -194,7 +194,7 @@ const ProductsPage: React.FC = () => {
             {products.length} {products.length === 1 ? 'producto registrado' : 'productos registrados'} · Configura alertas de vencimiento por producto.
           </p>
         </div>
-        <Button onClick={() => handleOpenDialog()} className="self-start sm:self-center">
+        <Button onClick={() => handleOpenDialog()} className="w-full sm:w-auto">
           <PlusCircle className="mr-1.5 h-4 w-4" />
           Nuevo Producto
         </Button>
@@ -202,29 +202,32 @@ const ProductsPage: React.FC = () => {
 
       {/* ─── Toolbar ─── */}
       <div className="prod-animate prod-delay-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-grow sm:flex-initial sm:w-[320px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 dark:text-slate-500 pointer-events-none" />
           <Input
             placeholder="Buscar producto…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
+            className="pl-9 w-full"
           />
         </div>
-        <ToggleGroup
-          type="single"
-          value={viewMode}
-          onValueChange={(v: string) => { if (v === 'grid' || v === 'table') setViewMode(v); }}
-          size="sm"
-          variant="outline"
-        >
-          <ToggleGroupItem value="grid" className="px-2.5">
-            <LayoutGrid className="h-4 w-4" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="table" className="px-2.5">
-            <List className="h-4 w-4" />
-          </ToggleGroupItem>
-        </ToggleGroup>
+        <div className="flex justify-end sm:justify-start">
+          <ToggleGroup
+            type="single"
+            value={viewMode}
+            onValueChange={(v: string) => { if (v === 'grid' || v === 'table') setViewMode(v); }}
+            size="sm"
+            variant="outline"
+            className="bg-background"
+          >
+            <ToggleGroupItem value="grid" className="px-2.5">
+              <LayoutGrid className="h-4 w-4" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="table" className="px-2.5">
+              <List className="h-4 w-4" />
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
       </div>
 
       {/* ─── Empty state ─── */}
@@ -366,8 +369,8 @@ const ProductsPage: React.FC = () => {
                 <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
                   <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider pl-5">Producto</TableHead>
                   <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider">Días de alerta</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider">Frecuencia</TableHead>
-                  <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider">Alerta al vencer</TableHead>
+                  <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider hidden sm:table-cell">Frecuencia</TableHead>
+                  <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider hidden md:table-cell">Alerta al vencer</TableHead>
                   <TableHead className="text-[11px] font-semibold text-slate-505 dark:text-slate-400 uppercase tracking-wider text-right pr-5">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
@@ -392,12 +395,12 @@ const ProductsPage: React.FC = () => {
                         {product.alerta_dias_previos ?? 7} días
                       </div>
                     </TableCell>
-                    <TableCell className="py-3">
+                    <TableCell className="py-3 hidden sm:table-cell">
                       <Badge variant="secondary" className={`text-[10px] font-semibold ${freqColor(product.alerta_frecuencia)}`}>
                         {freqLabel(product.alerta_frecuencia)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="py-3">
+                    <TableCell className="py-3 hidden md:table-cell">
                       {product.alerta_al_vencer ? (
                         <div className="flex items-center gap-1.5 text-green-700 dark:text-green-400 text-sm">
                           <CheckCircle2 className="h-3.5 w-3.5" />

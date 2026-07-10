@@ -9,7 +9,8 @@ import {
   Users,
   Sun,
   Moon,
-  LogOut
+  LogOut,
+  X
 } from 'lucide-react';
 import './Layout.css';
 
@@ -24,7 +25,12 @@ function getRouteIndex(path: string): number {
   return idx === -1 ? ROUTE_ORDER.length : idx;
 }
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -43,6 +49,7 @@ const Sidebar: React.FC = () => {
   }, [isDarkMode]);
 
   const handleLogout = () => {
+    onClose?.();
     startTransition(() => {
       addTransitionType('login-transition');
       logout();
@@ -57,6 +64,7 @@ const Sidebar: React.FC = () => {
    */
   const handleNavigate = (to: string) => (e: React.MouseEvent) => {
     e.preventDefault();
+    onClose?.();
     if (location.pathname === to) return; // already there
 
     const currentIdx = getRouteIndex(location.pathname);
@@ -70,8 +78,15 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <div className="sidebar" style={{ viewTransitionName: 'site-sidebar' }}>
-      <h2>Control Mermas</h2>
+    <div className={`sidebar ${isOpen ? 'open' : ''}`} style={{ viewTransitionName: 'site-sidebar' }}>
+      <div className="sidebar-header">
+        <h2>Control Mermas</h2>
+        {onClose && (
+          <button className="sidebar-close-btn" onClick={onClose} aria-label="Cerrar menú">
+            <X className="h-5 w-5" />
+          </button>
+        )}
+      </div>
       <nav>
         <NavLink
           to="/dashboard"

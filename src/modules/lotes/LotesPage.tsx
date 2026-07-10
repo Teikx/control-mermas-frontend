@@ -352,7 +352,7 @@ const LotesPage: React.FC = () => {
         </div>
         <Button 
           onClick={() => setIsLoteDialogOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100/10 dark:shadow-none rounded-xl px-4 py-2.5 transition-all self-start sm:self-auto"
+          className="bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100/10 dark:shadow-none rounded-xl px-4 py-2.5 transition-all w-full sm:w-auto"
         >
           <PlusCircle className="mr-2 h-4.5 w-4.5" />
           Nuevo Lote
@@ -431,7 +431,7 @@ const LotesPage: React.FC = () => {
                 setProductFilter('ALL');
                 setCurrentPage(1);
               }}
-              className="h-10 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl px-3 transition-all shrink-0 self-end sm:self-auto"
+              className="h-10 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl px-3 transition-all shrink-0 w-full sm:w-auto"
             >
               Limpiar filtros
             </Button>
@@ -456,7 +456,7 @@ const LotesPage: React.FC = () => {
                       <ArrowUpDown className="h-3.5 w-3.5" />
                     </button>
                   </TableHead>
-                  <TableHead>
+                  <TableHead className="hidden sm:table-cell">
                     <button 
                       onClick={() => requestSort('cantidad_inicial')}
                       className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -483,7 +483,7 @@ const LotesPage: React.FC = () => {
                       <ArrowUpDown className="h-3.5 w-3.5" />
                     </button>
                   </TableHead>
-                  <TableHead>
+                  <TableHead className="hidden md:table-cell">
                     <button 
                       onClick={() => requestSort('estado')}
                       className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -530,13 +530,13 @@ const LotesPage: React.FC = () => {
                         </div>
                       </TableCell>
                       
-                      <TableCell className="font-mono text-sm text-slate-600 dark:text-slate-400">{lote.cantidad_inicial}</TableCell>
+                      <TableCell className="font-mono text-sm text-slate-600 dark:text-slate-400 hidden sm:table-cell">{lote.cantidad_inicial}</TableCell>
                       
                       <TableCell className="font-mono text-sm text-slate-800 dark:text-slate-150 font-bold">{lote.cantidad_actual}</TableCell>
                       
                       <TableCell>{getExpirationBadge(lote)}</TableCell>
                       
-                      <TableCell>
+                      <TableCell className="hidden md:table-cell">
                         <Badge 
                           variant={lote.estado === 'ACTIVO' ? 'destructive' : 'secondary'}
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
