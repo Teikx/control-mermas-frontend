@@ -21,7 +21,8 @@ import {
   Filter,
   Package,
   CheckCircle2,
-  Clock
+  Clock,
+  DollarSign
 } from 'lucide-react';
 
 interface Producto {
@@ -74,6 +75,9 @@ const LotesPage: React.FC = () => {
   const [cantidadMerma, setCantidadMerma] = useState(0);
   const [loteError, setLoteError] = useState<string | null>(null);
   const [mermaError, setMermaError] = useState<string | null>(null);
+  const [isVentaDialogOpen, setIsVentaDialogOpen] = useState(false);
+  const [cantidadVenta, setCantidadVenta] = useState(0);
+  const [ventaError, setVentaError] = useState<string | null>(null);
 
   // Clear errors and inputs on dialog state changes
   useEffect(() => {
@@ -176,6 +180,20 @@ const LotesPage: React.FC = () => {
     setIsMermaDialogOpen(true);
   };
 
+  const handleOpenVentaDialog = (loteId: number) => {
+    setSelectedLoteId(loteId);
+    setCantidadVenta(0);
+    setVentaError(null);
+    setIsVentaDialogOpen(true);
+  };
+
+  const handleCloseVentaDialog = () => {
+    setIsVentaDialogOpen(false);
+    setCantidadVenta(0);
+    setVentaError(null);
+    setSelectedLoteId(null);
+  };
+
   const handleRegistrarMerma = async () => {
     if (!selectedLoteId) return;
     setMermaError(null);
@@ -206,6 +224,46 @@ const LotesPage: React.FC = () => {
     } catch (error) {
       console.error('Error registering merma:', error);
       setMermaError('Ocurrió un error al registrar la merma. Inténtalo de nuevo.');
+    }
+  };
+
+  const handleRegistrarVenta = async () => {
+    if (!selectedLoteId) return;
+    setVentaError(null);
+
+    const targetLote = lotes.find(l => l.id === selectedLoteId);
+    if (!targetLote) {
+      setVentaError('No se encontró el lote seleccionado.');
+      return;
+    }
+
+    const cant = Number(cantidadVenta);
+    if (isNaN(cant) || !Number.isInteger(cant) || cant <= 0) {
+      setVentaError('La cantidad vendida debe ser un número entero mayor a 0.');
+      return;
+    }
+
+    if (cant > targetLote.cantidad_actual) {
+      setVentaError(`La cantidad vendida (${cant}) no puede ser mayor que la cantidad actual en el lote (${targetLote.cantidad_actual}).`);
+      return;
+    }
+
+    try {
+      const newCantidadActual = targetLote.cantidad_actual - cant;
+      const payload: { cantidad_actual: number; estado?: 'ACTIVO' | 'REVISADO' } = {
+        cantidad_actual: newCantidadActual,
+      };
+      
+      if (newCantidadActual === 0) {
+        payload.estado = 'REVISADO';
+      }
+
+      await api.patch(`/lotes-inventario/${selectedLoteId}`, payload);
+      handleCloseVentaDialog();
+      fetchLotes();
+    } catch (error) {
+      console.error('Error registering venta:', error);
+      setVentaError('Ocurrió un error al registrar la venta. Inténtalo de nuevo.');
     }
   };
 
@@ -563,6 +621,17 @@ const LotesPage: React.FC = () => {
                               <Check className="h-3.5 w-3.5 shrink-0" />
                               Vendido Completo
                             </Button>
+
+                            {/* Record Sale */}
+                            <Button
+                              onClick={() => handleOpenVentaDialog(lote.id)}
+                              size="sm"
+                              variant="outline"
+                              className="h-8 border-blue-200 dark:border-blue-900/30 bg-blue-50 dark:bg-blue-950/20 text-blue-700 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/40 hover:text-blue-800 dark:hover:text-blue-350 rounded-lg text-xs font-semibold px-2.5 py-1 flex items-center gap-1 transition-all"
+                            >
+                              <DollarSign className="h-3.5 w-3.5 shrink-0" />
+                              Registrar Venta
+                            </Button>
                             
                             {/* Record Merma */}
                             <Button
@@ -712,6 +781,43 @@ const LotesPage: React.FC = () => {
           <DialogFooter className="pt-4 gap-2">
             <Button type="button" variant="outline" onClick={() => setIsMermaDialogOpen(false)} className="rounded-xl border-slate-200 text-slate-700">Cancelar</Button>
             <Button type="button" onClick={handleRegistrarMerma} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Confirmar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de Venta */}
+      <Dialog open={isVentaDialogOpen} onOpenChange={(open) => { if (!open) handleCloseVentaDialog(); }}>
+        <DialogContent className="sm:max-w-[425px] rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-slate-900">Registrar Venta</DialogTitle>
+            <DialogDescription className="text-xs text-slate-500">
+              Registra la cantidad de unidades vendidas de este lote.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            {ventaError && (
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm animate-in fade-in slide-in-from-top-1 duration-200">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-red-500 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-red-300">Error de validación</p>
+                  <p className="text-xs text-red-400/90 mt-0.5">{ventaError}</p>
+                </div>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="cantidad_venta" className="text-xs font-semibold text-slate-700 uppercase tracking-wider">Cantidad Vendida</Label>
+              <Input 
+                id="cantidad_venta" 
+                type="number" 
+                value={cantidadVenta || ''} 
+                onChange={(e) => setCantidadVenta(Number(e.target.value))} 
+                className="rounded-xl border-slate-200 focus:border-blue-500 focus:ring-blue-500" 
+              />
+            </div>
+          </div>
+          <DialogFooter className="pt-4 gap-2">
+            <Button type="button" variant="outline" onClick={handleCloseVentaDialog} className="rounded-xl border-slate-200 text-slate-700">Cancelar</Button>
+            <Button type="button" onClick={handleRegistrarVenta} className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Confirmar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

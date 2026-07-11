@@ -128,6 +128,26 @@ test.describe('Control de Mermas E2E Flow', () => {
         body: JSON.stringify({ success: true }),
       });
     });
+
+    await page.route('**/lotes-inventario/*', async (route) => {
+      if (route.request().method() === 'PATCH' && !route.request().url().endsWith('marcar-revisado')) {
+        const urlParts = route.request().url().split('/');
+        const id = Number(urlParts[urlParts.length - 1]);
+        const body = JSON.parse(route.request().postData() || '{}');
+        const target = activeLotes.find(l => l.id === id);
+        if (target) {
+          if (body.cantidad_actual !== undefined) target.cantidad_actual = body.cantidad_actual;
+          if (body.estado !== undefined) target.estado = body.estado;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(target || { success: true }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
   });
 
   test('debería completar exitosamente el login, creación de lote y flujo de merma en el inventario', async ({ page }) => {
@@ -186,5 +206,33 @@ test.describe('Control de Mermas E2E Flow', () => {
 
     // El KPI ahora debe ser 50 (45 iniciales + 5 mermadas)
     await expect(page.locator('p:text("Mermas del mes") + p')).toHaveText('50');
+  });
+
+  test('debería registrar una venta parcial de lote exitosamente', async ({ page }) => {
+    // 1. Ir a la vista de login
+    await page.goto('/login');
+
+    // 2. Llenar credenciales e ingresar
+    await page.fill('#email', 'teik4825@gmail.com');
+    await page.fill('#password', 'camiloben10');
+    await page.click('button:has-text("Entrar al sistema")');
+
+    // 3. Validar redirección al Dashboard
+    await page.waitForURL('**/dashboard');
+
+    // 4. Ir a la sección de Lotes desde el menú lateral
+    await page.click('text=Lotes');
+    await page.waitForURL('**/lotes');
+
+    // 5. Registrar una venta de 20 unidades del primer lote (que tiene 50 unidades)
+    await page.click('tr:has-text("Leche Entera 1L") button:has-text("Registrar Venta")');
+    await page.fill('#cantidad_venta', '20');
+    await page.click('button:has-text("Confirmar")');
+
+    // Esperar que se cierre el modal de venta
+    await expect(page.locator('text=Cantidad Vendida')).toBeHidden();
+
+    // 6. Verificar que la cantidad actual se actualizó a 30 (50 inicial - 20 vendidas)
+    await expect(page.locator('tr:has-text("Leche Entera 1L")').locator('text=30')).toBeVisible();
   });
 });
